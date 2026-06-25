@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Carlos Criação de Mensagens</title>
+<style>
+  :root{
+    --bg0:#0a0e17;
+    --bg1:#0f1422;
+    --bg2:#141a2c;
+    --glass:rgba(255,255,255,0.045);
+    --glass-brd:rgba(255,255,255,0.08);
+    --accent:#3b82f6;
+    --accent2:#60a5fa;
+    --danger:#ef4444;
+    --warn:#f59e0b;
+    --ok:#22c55e;
+    --txt:#e8edf7;
+    --txt-dim:#8b96ad;
+    --txt-faint:#5a6478;
+    --radius:18px;
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-top: env(safe-area-inset-top, 0px);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;height:100%;background:var(--bg0);}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;
+    color:var(--txt);
+    overflow:hidden;
+    background:
+      radial-gradient(circle at 15% 0%, rgba(59,130,246,0.16), transparent 45%),
+      radial-gradient(circle at 90% 15%, rgba(99,102,241,0.10), transparent 50%),
+      linear-gradient(180deg,var(--bg0),var(--bg1) 40%,var(--bg0));
+  }
+  #app{position:fixed;inset:0;display:flex;flex-direction:column;height:100%;}
+
+  /* ===== HEADER ===== */
+  header{
+    padding:calc(14px + var(--safe-top)) 18px 12px;
+    display:flex;align-items:center;gap:12px;
+    flex-shrink:0;
+    border-bottom:1px solid var(--glass-brd);
+    background:rgba(10,14,23,0.6);
+    backdrop-filter:blur(14px);
+    position:relative;z-index:30;
+  }
+  .logo{
+    width:42px;height:42px;border-radius:13px;flex-shrink:0;
+    background:linear-gradient(135deg,var(--accent),#1d4ed8);
+    display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:18px;color:#fff;
+    box-shadow:0 6px 18px rgba(59,130,246,0.4), inset 0 1px 0 rgba(255,255,255,0.25);
+  }
+  .htitle{flex:1;min-width:0;}
+  .htitle h1{margin:0;font-size:15.5px;font-weight:700;letter-spacing:.2px;}
+  .htitle p{margin:1px 0 0;font-size:11.5px;color:var(--txt-dim);}
+  .iconbtn{
+    width:38px;height:38px;border-radius:12px;border:1px solid var(--glass-brd);
+    background:var(--glass);color:var(--txt);display:flex;align-items:center;justify-content:center;
+    font-size:17px;flex-shrink:0;
+  }
+  .iconbtn:active{transform:scale(.92);background:rgba(255,255,255,0.08);}
+
+  /* ===== TABS (FASES) ===== */
+  .tabs-wrap{
+    flex-shrink:0;
+    border-bottom:1px solid var(--glass-brd);
+    background:rgba(10,14,23,0.5);
+    backdrop-filter:blur(10px);
+    position:relative;z-index:20;
+  }
+  .tabs{
+    display:flex;gap:6px;overflow-x:auto;padding:10px 12px;
+    scrollbar-width:none;
+  }
+  .tabs::-webkit-scrollbar{display:none;}
+  .tab{
+    flex-shrink:0;padding:9px 14px;border-radius:12px;font-size:12.5px;font-weight:600;
+    background:var(--glass);border:1px solid var(--glass-brd);color:var(--txt-dim);
+    display:flex;align-items:center;gap:6px;white-space:nowrap;transition:.15s;
+  }
+  .tab .dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+  .tab.active{
+    color:#fff;border-color:transparent;
+    background:linear-gradient(135deg,var(--accent),#1d4ed8);
+    box-shadow:0 4px 14px rgba(59,130,246,0.35);
+  }
+  .tab:active{transform:scale(.96);}
+
+  /* ===== MAIN SCROLL AREA ===== */
+  main{flex:1;overflow-y:auto;padding:16px 14px calc(110px + var(--safe-bottom));-webkit-overflow-scrolling:touch;}
+  .phase-banner{
+    border-radius:var(--radius);padding:16px 16px 15px;margin-bottom:14px;
+    border:1px solid var(--glass-brd);position:relative;overflow:hidden;
+  }
+  .phase-banner::before{
+    content:"";position:absolute;inset:0;opacity:.16;background:var(--pbg);
+  }
+  .phase-banner h2{margin:0 0 4px;font-size:17px;position:relative;z-index:1;}
+  .phase-banner p{margin:0;font-size:12.5px;color:var(--txt-dim);position:relative;z-index:1;line-height:1.5;}
+  .phase-banner .tone-bar{
+    margin-top:10px;height:5px;border-radius:4px;background:rgba(255,255,255,0.08);overflow:hidden;position:relative;z-index:1;
+  }
+  .phase-banner .tone-fill{height:100%;border-radius:4px;background:var(--pbg);}
+
+  .card{
+    background:var(--glass);border:1px solid var(--glass-brd);border-radius:var(--radius);
+    padding:14px 14px 12px;margin-bottom:11px;
+    box-shadow:0 4px 16px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.04);
+  }
+  .card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+  .card-badge{
+    font-size:10.5px;font-weight:800;letter-spacing:.4px;padding:3px 9px;border-radius:7px;
+    background:rgba(59,130,246,0.16);color:var(--accent2);
+  }
+  .card-idx{font-size:11px;color:var(--txt-faint);font-weight:600;}
+  .card-text{
+    font-size:14px;line-height:1.55;color:var(--txt);white-space:pre-wrap;
+  }
+  .placeholder-tag{
+    color:#fbbf24;font-weight:700;
+  }
+  .card-actions{display:flex;gap:8px;margin-top:12px;}
+  .actbtn{
+    flex:1;display:flex;align-items:center;justify-content:center;gap:6px;
+    padding:9px 0;border-radius:10px;font-size:12.5px;font-weight:700;border:1px solid var(--glass-brd);
+    background:rgba(255,255,255,0.04);color:var(--txt);
+  }
+  .actbtn:active{transform:scale(.96);background:rgba(255,255,255,0.09);}
+  .actbtn.copy.copied{background:rgba(34,197,94,0.18);color:#4ade80;border-color:rgba(34,197,94,0.3);}
+  .actbtn.edit{color:var(--accent2);}
+
+  textarea.editbox{
+    width:100%;min-height:90px;border-radius:10px;border:1px solid var(--glass-brd);
+    background:rgba(0,0,0,0.25);color:var(--txt);font-size:13.5px;padding:10px;font-family:inherit;
+    line-height:1.5;resize:vertical;
+  }
+  textarea.editbox:focus{outline:2px solid var(--accent);}
+  .editbar{display:flex;gap:8px;margin-top:8px;}
+  .editbar button{
+    flex:1;padding:8px 0;border-radius:9px;font-size:12.5px;font-weight:700;border:none;
+  }
+  .savebtn{background:linear-gradient(135deg,var(--accent),#1d4ed8);color:#fff;}
+  .cancelbtn{background:rgba(255,255,255,0.07);color:var(--txt-dim);}
+
+  /* ===== FOOTER FIXO ===== */
+  .appfooter{
+    position:fixed;left:0;right:0;bottom:0;z-index:25;
+    text-align:center;padding:9px 0 calc(8px + var(--safe-bottom));
+    font-size:11.5px;color:var(--txt-faint);letter-spacing:.3px;
+    background:linear-gradient(180deg, rgba(10,14,23,0) 0%, rgba(10,14,23,0.85) 35%, rgba(10,14,23,0.96) 100%);
+    pointer-events:none;
+  }
+
+  /* ===== BOTTOM NAV ===== */
+  .bottomnav{
+    position:fixed;left:0;right:0;bottom:0;z-index:24;
+    display:flex;justify-content:center;padding-bottom:calc(30px + var(--safe-bottom));
+  }
+  .fab-chat{
+    pointer-events:auto;
+    display:flex;align-items:center;gap:9px;
+    background:linear-gradient(135deg,var(--accent),#1d4ed8);
+    color:#fff;border:none;border-radius:30px;padding:13px 22px;
+    font-size:13.5px;font-weight:700;box-shadow:0 10px 26px rgba(59,130,246,0.45), inset 0 1px 0 rgba(255,255,255,0.25);
+  }
+  .fab-chat:active{transform:scale(.95);}
+
+  /* ===== CHAT MODAL ===== */
+  .chatoverlay{
+    position:fixed;inset:0;background:rgba(5,7,12,0.7);backdrop-filter:blur(4px);
+    z-index:90;display:none;flex-direction:column;justify-content:flex-end;
+  }
+  .chatoverlay.open{display:flex;}
+  .chatsheet{
+    background:var(--bg1);border-top:1px solid var(--glass-brd);
+    border-radius:22px 22px 0 0;height:88%;display:flex;flex-direction:column;
+    box-shadow:0 -10px 40px rgba(0,0,0,0.5);
+  }
+  .chathead{
+    display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--glass-brd);
+    flex-shrink:0;
+  }
+  .chat-avatar{
+    width:38px;height:38px;border-radius:50%;flex-shrink:0;
+    background:linear-gradient(135deg,#1d4ed8,#3b82f6);
+    display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;
+  }
+  .chathead .meta{flex:1;}
+  .chathead .meta h3{margin:0;font-size:14.5px;}
+  .chathead .meta span{font-size:11px;color:var(--ok);display:flex;align-items:center;gap:4px;}
+  .chathead .meta span::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ok);}
+  .chatmsgs{flex:1;overflow-y:auto;padding:14px 14px 6px;display:flex;flex-direction:column;gap:10px;}
+  .bubble{max-width:84%;padding:10px 13px;border-radius:15px;font-size:13.5px;line-height:1.5;white-space:pre-wrap;}
+  .bubble.bot{align-self:flex-start;background:var(--glass);border:1px solid var(--glass-brd);border-bottom-left-radius:4px;}
+  .bubble.user{align-self:flex-end;background:linear-gradient(135deg,var(--accent),#1d4ed8);color:#fff;border-bottom-right-radius:4px;}
+  .bubble.typing{display:flex;gap:4px;padding:13px 15px;}
+  .bubble.typing span{width:6px;height:6px;border-radius:50%;background:var(--txt-dim);animation:blink 1.2s infinite ease-in-out;}
+  .bubble.typing span:nth-child(2){animation-delay:.2s;}
+  .bubble.typing span:nth-child(3){animation-delay:.4s;}
+  @keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+  .chips{display:flex;gap:7px;padding:4px 14px 10px;overflow-x:auto;flex-shrink:0;}
+  .chip{
+    flex-shrink:0;font-size:11.5px;padding:7px 12px;border-radius:20px;white-space:nowrap;
+    background:var(--glass);border:1px solid var(--glass-brd);color:var(--txt-dim);
+  }
+  .chatinputbar{
+    display:flex;gap:8px;padding:10px 12px calc(12px + var(--safe-bottom));border-top:1px solid var(--glass-brd);flex-shrink:0;
+  }
+  .chatinputbar input{
+    flex:1;background:rgba(255,255,255,0.05);border:1px solid var(--glass-brd);border-radius:22px;
+    padding:11px 16px;color:var(--txt);font-size:14px;
+  }
+  .chatinputbar input:focus{outline:none;border-color:var(--accent);}
+  .sendbtn{
+    width:42px;height:42px;border-radius:50%;border:none;flex-shrink:0;
+    background:linear-gradient(135deg,var(--accent),#1d4ed8);color:#fff;font-size:17px;
+  }
+  .sendbtn:active{transform:scale(.9);}
+  .closechat{
+    width:32px;height:32px;border-radius:50%;background:var(--glass);border:1px solid var(--glass-brd);
+    color:var(--txt-dim);font-size:15px;flex-shrink:0;
+  }
+
+  .toast{
+    position:fixed;bottom:calc(118px + var(--safe-bottom));left:50%;transform:translateX(-50%) translateY(20px);
+    background:rgba(20,26,38,0.95);border:1px solid var(--glass-brd);color:#fff;
+    padding:10px 18px;border-radius:30px;font-size:12.5px;font-weight:600;z-index:99;
+    opacity:0;transition:.25s;box-shadow:0 8px 24px rgba(0,0,0,0.4);pointer-events:none;
+    display:flex;align-items:center;gap:7px;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <header>
+    <div class="logo">CC</div>
+    <div class="htitle">
+      <h1>Carlos Criação de Mensagens</h1>
+      <p id="subtitle">M.0 · Prevenção e Incentivos</p>
+    </div>
+    <button class="iconbtn" id="btnInfo" title="Sobre">ⓘ</button>
+  </header>
+
+  <div class="tabs-wrap">
+    <div class="tabs" id="tabs"></div>
+  </div>
+
+  <main id="main"></main>
+
+  <div class="bottomnav">
+    <button class="fab-chat" id="openChat">💬 Falar com o Carlos</button>
+  </div>
+  <div class="appfooter">cobela meu colega 💪</div>
+</div>
+
+<div class="toast" id="toast">✅ Copiado!</div>
+
+<!-- CHAT OVERLAY -->
+<div class="chatoverlay" id="chatOverlay">
+  <div class="chatsheet">
+    <div class="chathead">
+      <div class="chat-avatar">C</div>
+      <div class="meta">
+        <h3>Carlos · IA de Cobrança</h3>
+        <span>online agora</span>
+      </div>
+      <button class="closechat" id="closeChat">✕</button>
+    </div>
+    <div class="chatmsgs" id="chatMsgs"></div>
+    <div class="chips" id="chips">
+      <div class="chip" data-q="Crie uma mensagem M.1 mais leve para um atraso de 2 dias">M.1 leve, 2 dias</div>
+      <div class="chip" data-q="Crie uma mensagem M.3 para cliente que prometeu pagar e sumiu">M.3 cliente que sumiu</div>
+      <div class="chip" data-q="Reescreva no tom mais agressivo, focando em restrição de crédito">Tom mais agressivo</div>
+      <div class="chip" data-q="Crie uma mensagem para o fiador, formal e educada">Mensagem p/ fiador</div>
+    </div>
+    <div class="chatinputbar">
+      <input type="text" id="chatInput" placeholder="Pergunte algo ao Carlos...">
+      <button class="sendbtn" id="sendChat">➤</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============== DADOS DAS 8 FASES x 12 MODELOS ============== */
+const PHASES = [
+  {
+    id:"m0", label:"M.0", name:"Prevenção e Incentivos",
+    desc:"Mensagens amigáveis, lembretes antecipados e incentivos para pagamento em dia ou antecipado.",
+    color:"#22c55e", tone:14,
+    msgs:[
+"Oi! 😊 Passando para lembrar que seu boleto vence em breve. Pague até a data certinha e continue com seu cadastro sempre em dia!",
+"Olá! Notamos que seu vencimento está chegando. Que tal pagar hoje mesmo e ganhar tranquilidade pro resto do mês?",
+"Oba! Quem paga antes do vencimento garante prioridade em futuras negociações com a gente. Vale a pena se planejar! 🙌",
+"Seu pagamento está próximo do vencimento. Pagando em dia, você mantém seu nome limpinho e seu crédito sempre disponível.",
+"Psiu! Lembrete amigável: faltam poucos dias para o vencimento da sua fatura. Organize-se para não perder o prazo!",
+"Sabia que clientes pontuais recebem condições especiais nas próximas compras? Pague em dia e aproveite essa vantagem!",
+"Seu vencimento está chegando! Separe um tempinho hoje para regularizar e ficar tranquilo o resto do mês.",
+"Bom dia! Que tal já deixar o pagamento agendado para a data de vencimento? Praticidade total para você.",
+"Fique atento: pagamentos em dia garantem isenção de juros e mantém seu limite de crédito sempre saudável.",
+"Estamos quase no vencimento! Pagar adiantado também é uma opção — e pode te dar desconto em alguns casos.",
+"Seu compromisso está próximo do prazo. Conte com a gente para tirar qualquer dúvida sobre formas de pagamento!",
+"Adiantar o pagamento mostra responsabilidade e fortalece seu relacionamento com a empresa. Vamos juntos manter tudo em dia? 💙"
+    ]
+  },
+  {
+    id:"m1", label:"M.1", name:"Atraso Inicial (1 a 4 dias)",
+    desc:"Cobranças para atraso recente. Tom gradualmente mais firme do modelo 1 ao 12.",
+    color:"#eab308", tone:28,
+    msgs:[
+"Olá! Notamos que seu pagamento venceu há pouco. Deve ter sido um esquecimento — pode regularizar quando puder, sem problema!",
+"Oi! Seu boleto está com 1 dia de atraso. Sem stress, só pedimos que regularize o quanto antes para evitar acúmulo de juros.",
+"Identificamos um pequeno atraso na sua fatura. Pedimos a gentileza de efetuar o pagamento ainda hoje, se possível.",
+"Seu pagamento está pendente há alguns dias. Por favor, regularize sua situação para evitarmos cobranças adicionais.",
+"Atenção: sua fatura segue em aberto. Pedimos que realize o pagamento o quanto antes para manter seu cadastro positivo.",
+"Notamos que o prazo já passou. É importante regularizar logo para não comprometer seu histórico de pagamentos.",
+"Sua pendência já soma alguns dias de atraso. Solicitamos a regularização imediata para evitar maiores transtornos.",
+"Reforçamos: seu débito continua em aberto. Pedimos retorno com a confirmação de pagamento ainda hoje.",
+"Este é um aviso importante: o atraso na sua fatura pode gerar restrições se não for resolvido nos próximos dias.",
+"Sua situação requer atenção imediata. Regularize o pagamento agora para evitar o agravamento das consequências.",
+"Último lembrete amigável antes de medidas mais formais: regularize sua pendência hoje mesmo, por favor.",
+"Esta é a etapa final do aviso inicial. A partir de agora, sua cobrança seguirá para o próximo estágio se não houver retorno."
+    ]
+  },
+  {
+    id:"m2", label:"M.2", name:"Atraso Crítico — Etapa 1",
+    desc:"Mensagens rígidas e formais. Foco em urgência e consequências do não pagamento.",
+    color:"#f97316", tone:42,
+    msgs:[
+"Sua pendência financeira segue sem solução. Esta é uma comunicação formal solicitando a regularização imediata do débito.",
+"O não pagamento da sua fatura já configura inadimplência. Pedimos retorno urgente com a confirmação de pagamento.",
+"Sua situação está classificada como atraso crítico. A regularização precisa ocorrer nas próximas 24 horas.",
+"Esta cobrança tem caráter formal. O débito em aberto pode resultar em restrições caso não seja sanado de imediato.",
+"Informamos que medidas de cobrança mais rigorosas serão adotadas caso não haja retorno até o final do dia.",
+"Sua inadimplência já impacta seu histórico financeiro. Regularize agora para minimizar os danos ao seu nome.",
+"Esta é uma notificação formal de débito vencido. Solicitamos contato imediato para definição de pagamento.",
+"O prazo de tolerância já foi excedido. Exigimos a regularização do valor pendente sem mais adiamentos.",
+"Sua conta apresenta atraso significativo. A ausência de retorno resultará no avanço para etapas mais severas de cobrança.",
+"Comunicamos que o débito será reportado aos órgãos de proteção ao crédito se não houver pagamento nas próximas horas.",
+"Esta cobrança exige posicionamento imediato. Solicitamos comprovante de pagamento ou contato para negociação ainda hoje.",
+"Última chance antes do encaminhamento formal: regularize sua dívida agora para evitar consequências mais graves."
+    ]
+  },
+  {
+    id:"m3", label:"M.3", name:"Atraso Crítico — Etapa 2",
+    desc:"Tom impositivo. Avisos claros de quebra de contrato e restrição.",
+    color:"#f97316", tone:55,
+    msgs:[
+"Sua dívida permanece em aberto e já configura quebra contratual. Exigimos a regularização imediata do valor devido.",
+"O atraso prolongado já compromete sua situação cadastral. Informamos que seu nome poderá ser negativado em breve.",
+"Esta é uma cobrança formal e improrrogável. A falta de pagamento resultará no envio do débito para cobrança jurídica.",
+"Notificamos que o contrato firmado prevê restrição de serviços em casos de inadimplência como o seu.",
+"Sua situação foi escalada para o setor de cobrança avançada. Exigimos retorno imediato sobre a regularização.",
+"O valor em atraso já gera encargos contratuais adicionais. Regularize agora para impedir o agravamento da dívida.",
+"Informamos formalmente: a manutenção do débito em aberto configura descumprimento das cláusulas contratuais assinadas.",
+"Sua conta está sob análise para suspensão de serviços. A regularização imediata é a única forma de evitar essa medida.",
+"Reiteramos a gravidade da sua situação: o não pagamento resultará em restrições financeiras e cadastrais imediatas.",
+"Esta cobrança é definitiva. Solicitamos comprovante de pagamento nas próximas horas, sob pena de medidas formais.",
+"O setor responsável já foi notificado sobre sua inadimplência. Regularize com urgência para evitar o próximo estágio.",
+"Aviso final desta etapa: a inércia em relação a este débito terá consequências contratuais e cadastrais irreversíveis."
+    ]
+  },
+  {
+    id:"m4", label:"M.4", name:"Atraso Crítico — Etapa 3",
+    desc:"Linguagem severa, foco em restrição de crédito e bloqueio de serviços.",
+    color:"#ef4444", tone:68,
+    msgs:[
+"Seu débito atingiu um nível crítico de atraso. Informamos que seu nome será incluído nos órgãos de proteção ao crédito.",
+"Esta comunicação tem caráter de última notificação amigável antes do bloqueio total dos seus serviços.",
+"Sua inadimplência já é considerada grave. Exigimos a regularização integral do valor para evitar restrições permanentes.",
+"Informamos que seus serviços/produtos serão suspensos em caráter definitivo caso não haja pagamento imediato.",
+"O débito em questão já compromete severamente seu nome no mercado. Regularize agora para evitar danos duradouros.",
+"Esta é uma notificação de risco iminente de negativação. A regularização precisa ocorrer nas próximas horas.",
+"Sua situação financeira conosco está classificada como crítica. Exigimos retorno imediato sob risco de bloqueio total.",
+"Informamos que, a partir desta notificação, qualquer novo serviço será negado até a regularização completa do débito.",
+"O valor devido já ultrapassa o limite de tolerância estabelecido em contrato. Ação imediata é necessária.",
+"Esta cobrança representa o último estágio antes do encaminhamento para medidas extrajudiciais de cobrança.",
+"Sua inadimplência grave exige posicionamento imediato. Não haverá nova prorrogação de prazo a partir de agora.",
+"Aviso definitivo: a manutenção deste débito resultará em bloqueio total e irreversível dos seus benefícios."
+    ]
+  },
+  {
+    id:"m5", label:"M.5", name:"Atraso Crítico — Etapa 4",
+    desc:"Comunicação de pré-jurídico. Tom extremamente formal e impositivo.",
+    color:"#ef4444", tone:80,
+    msgs:[
+"Esta é uma notificação extrajudicial. Seu débito será encaminhado ao departamento jurídico caso não seja pago em 48 horas.",
+"Informamos formalmente que medidas legais estão sendo preparadas em razão da sua inadimplência persistente.",
+"Sua dívida está em fase de pré-execução. A regularização imediata é a única forma de evitar o processo judicial.",
+"Comunicamos que seus dados foram encaminhados ao setor jurídico para análise de cobrança formal.",
+"Esta notificação constitui aviso prévio de protesto de título. Regularize com urgência para evitar essa medida.",
+"Informamos que o não pagamento resultará em inclusão definitiva nos cadastros de inadimplentes nacionais.",
+"Sua situação já é tratada como inadimplência grave e reiterada. Não haverá mais tolerância de prazos.",
+"Esta é a notificação formal final antes do início de procedimentos de cobrança judicial contra o débito.",
+"Comunicamos a gravidade extrema da sua situação: a ausência de pagamento autoriza medidas legais imediatas.",
+"Sua dívida será protestada em cartório caso não seja paga integralmente nas próximas 24 horas.",
+"Esta cobrança é irrevogável a partir desta etapa. Qualquer contato deve ser feito exclusivamente para fins de pagamento.",
+"Aviso máximo: a regularização deste débito é sua última oportunidade antes do encaminhamento jurídico definitivo."
+    ]
+  },
+  {
+    id:"m6", label:"M.6", name:"Atraso Crítico — Etapa Final",
+    desc:"Nível máximo de formalidade. Encaminhamento jurídico e medidas finais.",
+    color:"#b91c1c", tone:95,
+    msgs:[
+"NOTIFICAÇÃO FINAL: seu débito foi encaminhado ao departamento jurídico para execução da dívida em sua totalidade.",
+"Informamos que o processo de cobrança judicial contra você já foi formalmente iniciado nesta data.",
+"Esta é a última comunicação extrajudicial. A partir de agora, todo contato será feito por via judicial.",
+"Seu nome consta definitivamente nos cadastros de inadimplência e seguirá protestado até a quitação total da dívida.",
+"Comunicamos que os honorários advocatícios e custas processuais serão acrescidos ao valor original do débito.",
+"Esta notificação encerra o prazo de negociação amigável. As próximas tratativas ocorrerão exclusivamente via processo judicial.",
+"Informamos que medidas de bloqueio judicial de bens e valores podem ser solicitadas em razão da inadimplência.",
+"Sua dívida foi formalmente registrada como passível de execução judicial, sem possibilidade de nova prorrogação.",
+"Esta é uma comunicação de caráter irrevogável: o processo seguirá seu curso legal normalmente a partir de hoje.",
+"Informamos que qualquer tentativa de acordo deverá ser conduzida diretamente com o departamento jurídico responsável.",
+"O valor devido, somado a encargos e custas, será cobrado judicialmente em sua totalidade a partir desta notificação.",
+"Esta é a comunicação final desta fase. Não haverá mais contatos informais referentes a este débito."
+    ]
+  },
+  {
+    id:"familiares", label:"Familiares", name:"Notificação a Terceiros (Familiares/Fiadores)",
+    desc:"Mensagens direcionadas a parentes, fiadores ou pessoas próximas ao devedor, com lacunas dinâmicas para preenchimento.",
+    color:"#3b82f6", tone:50,
+    msgs:[
+"Olá! Estamos tentando contato com {Nome do Devedor} referente a uma pendência financeira no valor de {Valor da Dívida}. Poderia nos ajudar a localizá-lo(a)? Atenciosamente, {Nome do Aplicativo}.",
+"Boa tarde! Somos da {Nome do Aplicativo} e não conseguimos contato com {Nome do Devedor} pelo telefone {Número de Telefone}. Poderia, por gentileza, repassar este recado?",
+"Olá! Como pessoa de referência indicada por {Nome do Devedor}, pedimos sua ajuda para que ele(a) entre em contato sobre uma pendência de {Valor da Dívida} com a {Nome do Aplicativo}.",
+"Prezado(a), informamos que {Nome do Devedor} possui um débito de {Valor da Dívida} em aberto conosco. Caso tenha contato, agradecemos o repasse desta mensagem.",
+"Olá! Tentamos falar com {Nome do Devedor} pelo número {Número de Telefone} sem sucesso. É possível nos ajudar a entrar em contato?",
+"Como fiador(a) responsável, informamos que o débito de {Nome do Devedor} no valor de {Valor da Dívida} segue pendente junto à {Nome do Aplicativo}.",
+"Olá! Esta é uma tentativa de contato em nome da {Nome do Aplicativo} a respeito de uma pendência financeira de {Nome do Devedor}. Pedimos retorno o quanto antes.",
+"Prezado(a), como fiador(a) do contrato firmado por {Nome do Devedor}, informamos a pendência de {Valor da Dívida} e solicitamos providências.",
+"Olá! Identificamos que o telefone {Número de Telefone} de {Nome do Devedor} está indisponível. Poderia nos auxiliar a restabelecer o contato?",
+"Esta é uma comunicação formal à pessoa de referência: o débito de {Nome do Devedor} com a {Nome do Aplicativo} permanece em aberto e requer atenção.",
+"Olá! Como familiar ou pessoa próxima, pedimos sua colaboração para que {Nome do Devedor} regularize o valor de {Valor da Dívida} junto à {Nome do Aplicativo}.",
+"Prezado(a) fiador(a), informamos que, na ausência de regularização por parte de {Nome do Devedor}, a cobrança do valor de {Valor da Dívida} poderá ser direcionada a você, conforme contrato."
+    ]
+  }
+];
+
+/* ============== ESTADO ============== */
+let currentPhase = 0;
+let editingKey = null;
+const overrides = {}; // key "phaseId-idx" -> texto editado
+
+function msgKey(p,i){return PHASES[p].id+"-"+i;}
+function getText(p,i){return overrides[msgKey(p,i)] || PHASES[p].msgs[i];}
+
+/* ============== RENDER TABS ============== */
+const tabsEl = document.getElementById('tabs');
+PHASES.forEach((ph,idx)=>{
+  const t = document.createElement('div');
+  t.className = 'tab' + (idx===0?' active':'');
+  t.dataset.idx = idx;
+  t.innerHTML = `<span class="dot" style="background:${ph.color}"></span>${ph.label}`;
+  t.onclick = ()=>selectPhase(idx);
+  tabsEl.appendChild(t);
+});
+
+function selectPhase(idx){
+  currentPhase = idx;
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active', i===idx));
+  document.getElementById('subtitle').textContent = PHASES[idx].label + ' · ' + PHASES[idx].name;
+  renderMain();
+  document.getElementById('main').scrollTop = 0;
+}
+
+function escapeHtml(s){
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function highlightPlaceholders(text){
+  return escapeHtml(text).replace(/\{[^}]+\}/g, m=>`<span class="placeholder-tag">${m}</span>`);
+}
+
+function renderMain(){
+  const ph = PHASES[currentPhase];
+  const main = document.getElementById('main');
+  let html = `
+    <div class="phase-banner" style="--pbg:${ph.color}">
+      <h2>${ph.label} — ${ph.name}</h2>
+      <p>${ph.desc}</p>
+      <div class="tone-bar"><div class="tone-fill" style="width:${ph.tone}%"></div></div>
+    </div>`;
+  for(let i=0;i<ph.msgs.length;i++){
+    const text = getText(currentPhase,i);
+    html += `
+    <div class="card" data-i="${i}">
+      <div class="card-top">
+        <span class="card-badge">${ph.label}.${i+1}</span>
+        <span class="card-idx">Modelo ${i+1} de 12</span>
+      </div>
+      <div class="card-body">
+        <div class="card-text" id="text-${i}">${highlightPlaceholders(text)}</div>
+      </div>
+      <div class="card-actions">
+        <button class="actbtn copy" data-i="${i}">📋 Copiar</button>
+        <button class="actbtn edit" data-i="${i}">✏️ Editar</button>
+      </div>
+    </div>`;
+  }
+  main.innerHTML = html;
+
+  main.querySelectorAll('.actbtn.copy').forEach(btn=>{
+    btn.onclick = ()=>{
+      const i = +btn.dataset.i;
+      const text = getText(currentPhase,i);
+      copyToClipboard(text);
+      btn.classList.add('copied');
+      btn.innerHTML = '✅ Copiado';
+      vibrate();
+      setTimeout(()=>{btn.classList.remove('copied'); btn.innerHTML='📋 Copiar';}, 1600);
+      showToast('Mensagem copiada!');
+    };
+  });
+  main.querySelectorAll('.actbtn.edit').forEach(btn=>{
+    btn.onclick = ()=>{
+      const i = +btn.dataset.i;
+      openEditor(i);
+    };
+  });
+}
+
+function openEditor(i){
+  if(editingKey !== null) return; // só um por vez
+  editingKey = i;
+  const card = document.querySelector(`.card[data-i="${i}"]`);
+  const body = card.querySelector('.card-body');
+  const current = getText(currentPhase,i);
+  body.innerHTML = `
+    <textarea class="editbox" id="editarea-${i}">${current}</textarea>
+    <div class="editbar">
+      <button class="cancelbtn" id="cancel-${i}">Cancelar</button>
+      <button class="savebtn" id="save-${i}">Salvar</button>
+    </div>`;
+  document.getElementById(`editarea-${i}`).focus();
+  document.getElementById(`save-${i}`).onclick = ()=>{
+    const val = document.getElementById(`editarea-${i}`).value;
+    overrides[msgKey(currentPhase,i)] = val;
+    editingKey = null;
+    renderMain();
+    showToast('Alteração salva!');
+  };
+  document.getElementById(`cancel-${i}`).onclick = ()=>{
+    editingKey = null;
+    renderMain();
+  };
+}
+
+function copyToClipboard(text){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).catch(()=>fallbackCopy(text));
+  } else {
+    fallbackCopy(text);
+  }
+}
+function fallbackCopy(text){
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.position='fixed'; ta.style.opacity='0';
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); }catch(e){}
+  document.body.removeChild(ta);
+}
+function vibrate(){
+  if(navigator.vibrate) navigator.vibrate(18);
+}
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = '✅ ' + msg;
+  t.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(()=>t.classList.remove('show'), 1800);
+}
+
+document.getElementById('btnInfo').onclick = ()=>{
+  alert('Carlos Criação de Mensagens\n\n8 fases (M.0 a Familiares) × 12 modelos cada = 96 mensagens prontas para cobrança.\nToque em Copiar para usar imediatamente ou em Editar para personalizar antes de enviar.\n\nFale com o Carlos (IA) para gerar variações sob demanda.');
+};
+
+renderMain();
+
+/* ============== CHATBOT CARLOS (IA) ============== */
+const chatOverlay = document.getElementById('chatOverlay');
+const chatMsgs = document.getElementById('chatMsgs');
+const chatInput = document.getElementById('chatInput');
+
+const SYSTEM_PROMPT = `Você é Carlos, um assistente de IA especialista em cobrança de dívidas e copywriting persuasivo, parte do aplicativo "Carlos Criação de Mensagens".
+Você ajuda o usuário (um profissional de cobrança/cobrador) a criar e ajustar mensagens de cobrança em português do Brasil.
+O app organiza mensagens em 8 fases: M.0 (prevenção/incentivos, tom amigável), M.1 (atraso 1-4 dias, tom cada vez mais firme), M.2 a M.6 (atraso crítico, tom progressivamente mais rígido e formal, até nível jurídico), e Familiares (mensagens para parentes/fiadores, sempre usando os placeholders {Nome do Devedor}, {Valor da Dívida}, {Número de Telefone} e {Nome do Aplicativo} quando fizer sentido).
+Quando o usuário pedir uma mensagem, responda APENAS com a mensagem pronta para uso (sem explicações longas antes ou depois, no máximo uma frase curta de contexto se necessário). Seja direto, profissional e adapte o tom exatamente ao nível de fase pedido. Nunca use linguagem ofensiva, ameaças ilegais ou discriminação — mantenha-se dentro de práticas de cobrança lícitas e éticas, mesmo nos tons mais firmes.`;
+
+let chatHistory = [];
+
+function openChat(){
+  chatOverlay.classList.add('open');
+  if(chatHistory.length === 0){
+    addBubble('bot', 'Olá! Eu sou o Carlos 👋\nPosso criar variações de mensagens, ajustar o tom (mais leve, mais firme, formal) ou montar uma mensagem nova na hora. O que você precisa?');
+  }
+  setTimeout(()=>chatInput.focus(), 250);
+}
+function closeChatFn(){
+  chatOverlay.classList.remove('open');
+}
+document.getElementById('openChat').onclick = openChat;
+document.getElementById('closeChat').onclick = closeChatFn;
+chatOverlay.onclick = (e)=>{ if(e.target === chatOverlay) closeChatFn(); };
+
+document.querySelectorAll('.chip').forEach(chip=>{
+  chip.onclick = ()=>{
+    chatInput.value = chip.dataset.q;
+    sendMessage();
+  };
+});
+
+function addBubble(role, text){
+  const b = document.createElement('div');
+  b.className = 'bubble ' + role;
+  b.textContent = text;
+  chatMsgs.appendChild(b);
+  chatMsgs.scrollTop = chatMsgs.scrollHeight;
+  return b;
+}
+function addTyping(){
+  const b = document.createElement('div');
+  b.className = 'bubble bot typing';
+  b.innerHTML = '<span></span><span></span><span></span>';
+  chatMsgs.appendChild(b);
+  chatMsgs.scrollTop = chatMsgs.scrollHeight;
+  return b;
+}
+
+document.getElementById('sendChat').onclick = sendMessage;
+chatInput.addEventListener('keydown', e=>{
+  if(e.key === 'Enter'){ sendMessage(); }
+});
+
+async function sendMessage(){
+  const text = chatInput.value.trim();
+  if(!text) return;
+  addBubble('user', text);
+  chatHistory.push({role:'user', content:text});
+  chatInput.value = '';
+  vibrate();
+  const typingEl = addTyping();
+
+  try{
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-6",
+        max_tokens: 1000,
+        system: SYSTEM_PROMPT,
+        messages: chatHistory
+      })
+    });
+    const data = await response.json();
+    let reply = '';
+    if(data && data.content){
+      reply = data.content.filter(b=>b.type==='text').map(b=>b.text).join('\n').trim();
+    }
+    if(!reply){ reply = 'Desculpe, não consegui gerar a resposta agora. Pode tentar novamente?'; }
+    typingEl.remove();
+    addBubble('bot', reply);
+    chatHistory.push({role:'assistant', content:reply});
+  }catch(err){
+    typingEl.remove();
+    addBubble('bot', 'Tive um problema de conexão agora. Tente novamente em um instante 🙏');
+  }
+}
+</script>
+</body>
+</html>
